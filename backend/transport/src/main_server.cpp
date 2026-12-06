@@ -21,6 +21,7 @@ int main(int argc, char** argv) {
     int port = 8080;
     std::string token;
     std::string export_dir;
+    std::string static_dir;
 
     for (int i = 1; i < argc; ++i) {
         std::string arg = argv[i];
@@ -28,6 +29,7 @@ int main(int argc, char** argv) {
         else if (arg == "--port" && i + 1 < argc) port = std::stoi(argv[++i]);
         else if (arg == "--token" && i + 1 < argc) token = argv[++i];
         else if (arg == "--export-ablation" && i + 1 < argc) export_dir = argv[++i];
+        else if (arg == "--export-static" && i + 1 < argc) static_dir = argv[++i];
     }
 
     // Offline CLI mode: export full contested mission telemetry CSV + OpenMP 100-run ablation JSON
@@ -103,6 +105,55 @@ int main(int argc, char** argv) {
         fj.close();
 
         std::cout << "Exported contested CSVs and 100-run OpenMP ablation JSON to " << export_dir << "\n";
+        return 0;
+    }
+
+    if (!static_dir.empty()) {
+        std::filesystem::create_directories(static_dir);
+        auto dump_scenario = [&](const std::string& name, auto trigger_fn) {
+            swarm::SwarmEngine sim;
+            sim.reset(swarm::SimOptions{});
+            std::ofstream out(static_dir + "/" + name + ".json");
+            out << "{\"scenario\":\"" << name << "\",\"frames\":[";
+            bool first = true;
+            for (int k = 0; k < 960; ++k) {
+                if (k == 40) trigger_fn(sim);
+                sim.step();
+                if (k % 8 == 0) {
+                    if (!first) out << ",";
+                    first = false;
+                    out << sim.serialize_state_json();
+                }
+            }
+            out << "]}\n";
+        };
+
+        dump_scenario("nominal", [](swarm::SwarmEngine&) {});
+        dump_scenario("gnss_blackout", [](swarm::SwarmEngine& s) { s.apply_preset_scenario("gnss_blackout"); });
+        dump_scenario("gnss_spoof", [](swarm::SwarmEngine& s) { s.apply_preset_scenario("gnss_spoof"); });
+        dump_scenario("actuator_fault", [](swarm::SwarmEngine& s) { s.apply_preset_scenario("actuator_fault"); });
+        dump_scenario("disconnect_uav", [](swarm::SwarmEngine& s) { s.apply_preset_scenario("disconnect_uav"); });
+        dump_scenario("master_attrition", [](swarm::SwarmEngine& s) { s.apply_preset_scenario("master_attrition"); });
+        dump_scenario("rotate_master", [](swarm::SwarmEngine& s) { s.force_master_rotate(); });
+        dump_scenario("formation_1", [](swarm::SwarmEngine& s) { s.set_formation(swarm::FormationType::ECHELON_RIGHT); });
+        dump_scenario("formation_2", [](swarm::SwarmEngine& s) { s.set_formation(swarm::FormationType::DIAMOND); });
+        dump_scenario("formation_3", [](swarm::SwarmEngine& s) { s.set_formation(swarm::FormationType::WIDE_ISR); });
+
+        auto abl = swarm::SwarmEngine::run_icaav_ablation(60);
+        std::ofstream fj(static_dir + "/ablation.json");
+        fj << std::fixed << std::setprecision(2) << "{\"variants\":[";
+        for (size_t i = 0; i < abl.size(); ++i) {
+            if (i > 0) fj << ",";
+            const auto& v = abl[i];
+            fj << "{\"label\":\"" << v.label << "\",\"n_runs\":" << v.n_runs
+               << ",\"rmse_m\":" << v.mean_rmse_m << ",\"peak_trace_p\":" << v.peak_trace_p
+               << ",\"nees_ok_pct\":" << v.nees_in_bounds_pct << ",\"completion_pct\":" << v.mission_completion_pct
+               << ",\"collision_pct\":" << v.collision_rate_pct << ",\"soc_spread_pct\":" << v.soc_spread_pct
+               << ",\"min_soc_pct\":" << v.min_soc_pct << ",\"cbba_savings_pct\":" << v.cbba_packet_savings_pct
+               << ",\"mean_xte_m\":" << v.mean_xte_m << "}";
+        }
+        fj << "]}\n";
+        std::cout << "Exported static web console bundles to " << static_dir << "\n";
         return 0;
     }
 

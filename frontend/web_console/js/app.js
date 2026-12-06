@@ -58,9 +58,9 @@ function updateDashboard(frame) {
     if (++plotTick % 5 === 0) SwarmPlots.render(frame);
 }
 
-function startSocketLoop() {
+async function startSocketLoop() {
     if (wsConn) wsConn.close();
-    wsConn = SwarmAPI.connectSocket(updateDashboard, (st) => {
+    wsConn = await SwarmAPI.connectSocket(updateDashboard, (st) => {
         if (st === "RECONNECTING") setTimeout(startSocketLoop, 1500);
     });
 }
@@ -71,7 +71,17 @@ window.addEventListener("DOMContentLoaded", () => {
     if (savedTok) document.getElementById("inp-token").value = savedTok;
     document.getElementById("inp-token").addEventListener("change", (e) => {
         localStorage.setItem("swarm_lan_token", e.target.value.trim());
-        startSocketLoop();
+        const csvLink = document.getElementById("btn-export-csv");
+    if (csvLink) {
+        csvLink.addEventListener("click", async (e) => {
+            if (await SwarmAPI.isStaticMode()) {
+                e.preventDefault();
+                SwarmAPI.exportStaticCsv();
+            }
+        });
+    }
+
+    startSocketLoop();
     });
 
     // Accessible tab switching
@@ -135,6 +145,16 @@ window.addEventListener("DOMContentLoaded", () => {
         document.getElementById("inp-token").value = "";
         document.getElementById("delete-status").textContent = "All local browser data deleted.";
     });
+
+    const csvLink = document.getElementById("btn-export-csv");
+    if (csvLink) {
+        csvLink.addEventListener("click", async (e) => {
+            if (await SwarmAPI.isStaticMode()) {
+                e.preventDefault();
+                SwarmAPI.exportStaticCsv();
+            }
+        });
+    }
 
     startSocketLoop();
 });
