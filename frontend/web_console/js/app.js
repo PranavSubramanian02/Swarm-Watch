@@ -27,9 +27,10 @@ function updateDashboard(frame) {
 
     // Fleet roster table
     document.getElementById("fleet-tbody").innerHTML = uavs.map((u) => {
-        const role = u.is_master ? `<span class="badge badge-master">MASTER</span>` : `<span class="badge">SLAVE</span>`;
-        const link = !u.alive ? `<span class="badge badge-crit">LOST</span>` : (u.connected ? `<span class="badge badge-ok">ONLINE</span>` : `<span class="badge badge-crit">DISCONNECTED</span>`);
-        const nav = u.dr_active ? `<span class="badge badge-warn">DR + NHC</span>` : `<span class="badge badge-ok">GNSS</span>`;
+        const tag = (cls, text) => `<span class="state-tag ${cls}"><span class="state-dot"></span>${text}</span>`;
+        const role = u.is_master ? tag("state-master", "MASTER") : tag("", "SLAVE");
+        const link = !u.alive ? tag("state-crit", "LOST") : (u.connected ? tag("state-ok", "ONLINE") : tag("state-crit", "DISCONNECTED"));
+        const nav = u.dr_active ? tag("state-warn", "DR + NHC") : tag("state-ok", "GNSS");
         const eta = Math.round(Math.min(u.l1_roll_hat, u.l1_thrust_hat) * 100);
         return `<tr>
             <td>UAV-${u.id + 1}</td>
@@ -45,13 +46,16 @@ function updateDashboard(frame) {
     }).join("");
 
     // Live tactical alert feed
-    document.getElementById("alert-feed").innerHTML = (frame.alerts || []).map((a) => `
-        <div class="alert-item ${a.sev}">
-            <div class="alert-head"><span>[${a.sev}] ${a.code}</span><span>t = ${a.t.toFixed(1)}s</span></div>
-            <div class="alert-title">${a.title}</div>
-            <div class="alert-detail">${a.detail}</div>
-        </div>
-    `).join("");
+    const alerts = frame.alerts || [];
+    document.getElementById("alert-feed").innerHTML = alerts.length
+        ? alerts.map((a) => `
+            <div class="alert-item ${a.sev}">
+                <div class="alert-head"><span>[${a.sev}] ${a.code}</span><span>t = ${a.t.toFixed(1)}s</span></div>
+                <div class="alert-title">${a.title}</div>
+                <div class="alert-detail">${a.detail}</div>
+            </div>
+        `).join("")
+        : `<div class="muted-cell">No tactical alerts raised in current epoch.</div>`;
 
     TacticalScene.render(frame);
     SwarmPlots.push(frame);
