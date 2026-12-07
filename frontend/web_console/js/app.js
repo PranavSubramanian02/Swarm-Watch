@@ -71,17 +71,6 @@ window.addEventListener("DOMContentLoaded", () => {
     if (savedTok) document.getElementById("inp-token").value = savedTok;
     document.getElementById("inp-token").addEventListener("change", (e) => {
         localStorage.setItem("swarm_lan_token", e.target.value.trim());
-        const csvLink = document.getElementById("btn-export-csv");
-    if (csvLink) {
-        csvLink.addEventListener("click", async (e) => {
-            if (await SwarmAPI.isStaticMode()) {
-                e.preventDefault();
-                SwarmAPI.exportStaticCsv();
-            }
-        });
-    }
-
-    startSocketLoop();
     });
 
     // Accessible tab switching
