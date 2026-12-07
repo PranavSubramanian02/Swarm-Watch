@@ -80,11 +80,11 @@ const TacticalScene = {
             this.canvas.height = h;
         }
         const ctx = this.ctx;
-        ctx.fillStyle = "#050911";
+        ctx.fillStyle = "#0a0a0a";
         ctx.fillRect(0, 0, w, h);
 
         // 1. Tactical coordinate grid
-        ctx.strokeStyle = "#121e33";
+        ctx.strokeStyle = "#1f1f1f";
         ctx.lineWidth = 1;
         for (let g = -1200; g <= 1200; g += 300) {
             const a = this.project(g, -1200, 0, w, h);
@@ -125,10 +125,10 @@ const TacticalScene = {
         (frame.tasks || []).forEach((t) => {
             const tp = this.project(t.n, t.e, t.alt, w, h);
             const tr = Math.max(8, t.r * tp.scale);
-            ctx.strokeStyle = t.done ? "#34d399" : "#38bdf8";
+            ctx.strokeStyle = t.done ? "#22c55e" : "#3b82f6";
             ctx.lineWidth = 1.4;
             ctx.beginPath(); ctx.arc(tp.x, tp.y, tr, 0, Math.PI * 2); ctx.stroke();
-            ctx.fillStyle = t.done ? "#34d399" : "#cbd5e1";
+            ctx.fillStyle = t.done ? "#22c55e" : "#cccccc";
             ctx.font = "10px monospace";
             ctx.fillText(`T${t.id + 1}`, tp.x + tr + 3, tp.y + 3);
         });
@@ -140,7 +140,7 @@ const TacticalScene = {
             if (!ua || !ub || !ua.alive || !ub.alive) return;
             const pa = this.project(ua.true_pos[0], ua.true_pos[1], ua.true_pos[2], w, h);
             const pb = this.project(ub.true_pos[0], ub.true_pos[1], ub.true_pos[2], w, h);
-            ctx.strokeStyle = lnk.hops === 1 ? "rgba(52, 211, 153, 0.42)" : "rgba(251, 191, 36, 0.45)";
+            ctx.strokeStyle = lnk.hops === 1 ? "rgba(34, 197, 94, 0.42)" : "rgba(245, 158, 11, 0.45)";
             ctx.lineWidth = 1.4;
             if (lnk.hops > 1) ctx.setLineDash([4, 4]);
             ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
@@ -155,7 +155,7 @@ const TacticalScene = {
 
             // Actual trail ribbon
             if (u.trail && u.trail.length > 1) {
-                ctx.strokeStyle = u.is_master ? "rgba(250, 204, 21, 0.8)" : "rgba(56, 189, 248, 0.65)";
+                ctx.strokeStyle = u.is_master ? "rgba(250, 255, 105, 0.85)" : "rgba(59, 130, 246, 0.75)";
                 ctx.lineWidth = u.is_master ? 2.2 : 1.5;
                 ctx.beginPath();
                 u.trail.forEach((pt, idx) => {
@@ -177,42 +177,42 @@ const TacticalScene = {
             if (u.drift_cone && u.drift_cone.length > 0) {
                 const lastPt = u.drift_cone[u.drift_cone.length - 1];
                 const dp = this.project(lastPt[0], lastPt[1], u.true_pos[2], w, h);
-                ctx.strokeStyle = u.dr_active ? "rgba(251, 191, 36, 0.55)" : "rgba(56, 189, 248, 0.28)";
+                ctx.strokeStyle = u.dr_active ? "rgba(245, 158, 11, 0.65)" : "rgba(59, 130, 246, 0.35)";
                 ctx.lineWidth = 1.2;
                 ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(dp.x, dp.y); ctx.stroke();
             }
 
             // 3-sigma covariance circle
             const sigR = Math.max(8, Math.min(48, u.pos_sigma3 * p.scale * 2.2));
-            ctx.strokeStyle = u.dr_active ? "rgba(251, 191, 36, 0.65)" : "rgba(56, 189, 248, 0.45)";
+            ctx.strokeStyle = u.dr_active ? "rgba(245, 158, 11, 0.7)" : "rgba(59, 130, 246, 0.48)";
             ctx.lineWidth = 1.1;
             ctx.beginPath(); ctx.arc(p.x, p.y, sigR, 0, Math.PI * 2); ctx.stroke();
 
-            // Master gold halo
+            // Master electric-yellow halo
             if (u.is_master) {
-                ctx.strokeStyle = "#facc15";
+                ctx.strokeStyle = "#faff69";
                 ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.arc(p.x, p.y, 14, 0, Math.PI * 2); ctx.stroke();
             }
 
             // Aircraft marker
-            ctx.fillStyle = u.is_master ? "#facc15" : (u.l1_fault ? "#f87171" : (!u.connected ? "#fb923c" : "#38bdf8"));
+            ctx.fillStyle = u.is_master ? "#faff69" : (u.l1_fault ? "#ef4444" : (!u.connected ? "#f59e0b" : "#3b82f6"));
             ctx.beginPath(); ctx.arc(p.x, p.y, 5.5, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.3; ctx.stroke();
 
-            ctx.fillStyle = "#f1f5f9";
+            ctx.fillStyle = "#ffffff";
             ctx.font = "11px monospace";
             const tag = `U${u.id + 1}${u.is_master ? "[M]" : ""}${u.dr_active ? " DR" : ""}${!u.connected ? " OFF" : ""}`;
             ctx.fillText(tag, p.x + 9, p.y - 6);
         });
 
         // Legend footer
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "11px monospace";
+        ctx.fillStyle = "#cccccc";
+        ctx.font = "11px Inter, sans-serif";
         ctx.fillText(
             this.mode === "3d"
-                ? "Drag to Orbit 3D | Gold: Active Master | Cyan: Slave | Dashed Red: XTE | Green/Amber: 1/2-Hop RF"
-                : "2D Tactical Radar | Gold: Active Master | Dashed Red: Ideal-vs-Actual XTE | Circles: 3-Sigma ESKF",
+                ? "Drag to orbit  ·  Yellow: Master  ·  Blue: Follower  ·  Dashed Red: XTE  ·  Green/Amber: 1/2-Hop RF"
+                : "2D Tactical Radar  ·  Yellow: Master  ·  Dashed Red: Ideal-vs-Actual XTE  ·  Circles: 3σ ESKF",
             14, h - 12
         );
     },
