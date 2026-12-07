@@ -13,4 +13,4 @@ The `frontend/` directory houses two synchronized visualization frontends sharin
 ```
 
 ## 2. Accessible Web Tactical Console (`frontend/web_console/`)
-Served directly from C++20 at `http://127.0.0.1:8080/` with zero Node/npm build tooling. Built with pure HTML5, CSS3, Vanilla JavaScript, a Zero-WebGL 3D-perspective / 2D-radar HTML5 Canvas renderer (ensuring full compatibility inside VS Code Simple Browser and desktop browsers), and Plotly.js diagnostics. Includes WCAG AA contrast tokens, ARIA landmarks, full keyboard focus navigation, a live C++20 OpenMP ablation trigger, and a Privacy/Legal/Data-Deletion panel.
+Served directly from C++20 at `http://127.0.0.1:8080/` or hosted statically on GitHub Pages with zero Node/npm build tooling. Styled using the ClickHouse-derived token specification in [web_console/DESIGN.md](./web_console/DESIGN.md) and built with pure HTML5, CSS3, Vanilla JavaScript, a Zero-WebGL 3D-perspective / 2D-radar HTML5 Canvas renderer, and Plotly.js diagnostics. Includes WCAG AA contrast tokens, ARIA landmarks, full keyboard focus navigation, a live C++20 OpenMP ablation trigger, and a Privacy/Legal/Data-Deletion panel.
