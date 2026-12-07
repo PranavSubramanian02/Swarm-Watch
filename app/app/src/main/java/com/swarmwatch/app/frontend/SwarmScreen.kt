@@ -43,7 +43,7 @@ fun SwarmScreen(
                 modifier = Modifier.fillMaxWidth().background(SwarmColors.BgPanel, RoundedCornerShape(10.dp)).padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("C++20 SERVER CONNECTION ($connectionStatus)", color = SwarmColors.Cyan, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("Server Connection ($connectionStatus)", color = SwarmColors.Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 OutlinedTextField(
                     value = hostInput,
                     onValueChange = { hostInput = it },
@@ -78,11 +78,10 @@ fun SwarmScreen(
 
         item {
             Text(
-                "SWARM ROSTER · MASTER: UAV-${snapshot.activeMaster + 1} (EPOCH ${snapshot.epochId}) · λ2=${"%.2f".format(snapshot.fiedlerLambda2)}",
+                "Swarm Roster · Master UAV-${snapshot.activeMaster + 1} (E${snapshot.epochId}) · λ2=${"%.2f".format(snapshot.fiedlerLambda2)}",
                 color = SwarmColors.Gold,
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
             )
         }
 
@@ -97,16 +96,14 @@ fun SwarmScreen(
             ) {
                 Column {
                     Text(
-                        "UAV-${u.id + 1} · ${if (u.isMaster) "MASTER" else "SLAVE"}",
+                        "UAV-${u.id + 1} · ${if (u.isMaster) "Master" else "Follower"}",
                         color = if (u.isMaster) SwarmColors.Gold else SwarmColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace
+                        fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        "${if (u.connected) "ONLINE" else "DISCONNECTED"} | ${if (u.drActive) "DR+NHC" else "GNSS"} | ${u.mode}",
+                        "${if (u.connected) "Online" else "Disconnected"} · ${if (u.drActive) "DR+NHC" else "GNSS"} · ${u.mode}",
                         color = if (!u.connected) SwarmColors.Critical else SwarmColors.TextSecondary,
-                        fontSize = 11.sp,
-                        fontFamily = FontFamily.Monospace
+                        fontSize = 11.sp
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {

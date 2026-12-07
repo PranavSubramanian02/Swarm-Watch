@@ -1,6 +1,6 @@
 package com.swarmwatch.app.frontend
 
-// WCAG AA (>= 4.5:1) dark aerospace color palette using system fonts only
+// ClickHouse-derived dark tactical palette with WCAG AA (>= 4.5:1) contrast
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -8,21 +8,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object SwarmColors {
-    val BgCockpit = Color(0xFF070B13)
-    val BgPanel = Color(0xFF0D1422)
-    val BgElevated = Color(0xFF141F34)
-    val TextPrimary = Color(0xFFF1F5F9)
-    val TextSecondary = Color(0xFFCBD5E1)
-    val Cyan = Color(0xFF38BDF8)
-    val Gold = Color(0xFFFACC15)
-    val Nominal = Color(0xFF34D399)
-    val Caution = Color(0xFFFBBF24)
-    val Critical = Color(0xFFF87171)
+    val BgCockpit = Color(0xFF0A0A0A)
+    val BgPanel = Color(0xFF121212)
+    val BgElevated = Color(0xFF1A1A1A)
+    val Hairline = Color(0xFF2A2A2A)
+    val TextPrimary = Color(0xFFFFFFFF)
+    val TextSecondary = Color(0xFFCCCCCC)
+    val TextMuted = Color(0xFF888888)
+    val Cyan = Color(0xFF3B82F6)
+    val Gold = Color(0xFFFAFF69)
+    val Nominal = Color(0xFF22C55E)
+    val Caution = Color(0xFFF59E0B)
+    val Critical = Color(0xFFEF4444)
 }
 
 private val DarkScheme = darkColorScheme(
-    primary = SwarmColors.Cyan,
-    secondary = SwarmColors.Gold,
+    primary = SwarmColors.Gold,
+    onPrimary = Color(0xFF0A0A0A),
+    secondary = SwarmColors.Cyan,
     background = SwarmColors.BgCockpit,
     surface = SwarmColors.BgPanel,
     onBackground = SwarmColors.TextPrimary,

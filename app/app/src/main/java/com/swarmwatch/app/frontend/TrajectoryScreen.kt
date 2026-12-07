@@ -64,8 +64,8 @@ fun TrajectoryScreen(snapshot: SwarmSnapshot) {
                 }
 
                 // Grid crosshairs
-                drawLine(Color(0xFF1E2D47), Offset(0f, size.height * 0.5f), Offset(size.width, size.height * 0.5f), 1f)
-                drawLine(Color(0xFF1E2D47), Offset(size.width * 0.5f, 0f), Offset(size.width * 0.5f, size.height), 1f)
+                drawLine(Color(0xFF2A2A2A), Offset(0f, size.height * 0.5f), Offset(size.width, size.height * 0.5f), 1f)
+                drawLine(Color(0xFF2A2A2A), Offset(size.width * 0.5f, 0f), Offset(size.width * 0.5f, size.height), 1f)
 
                 val dash = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
                 snapshot.uavs.forEach { item ->
